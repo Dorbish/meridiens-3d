@@ -13,6 +13,7 @@ Application web en français pour apprendre les méridiens et les points d'acupu
 - 361 points : code, pinyin, nom français, méridien et localisation anatomique en cun
 - Les bienfaits recherchés et les soins associés à chaque point, selon la tradition
 - La distance en cun entre chaque point et ses voisins
+- Le chemin animé de chaque méridien : une lumière le parcourt sur le corps et la caméra la suit (bouton ▶)
 - Un catalogue avec recherche par code (`SP4`, `Rate 4`, `RP4`), nom (`Zusanli`), méridien partie du corps (`genou`) ou trouble (`toux`)
 
 ## Utilisation

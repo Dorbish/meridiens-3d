@@ -38,6 +38,17 @@ body #scene #gl{touch-action:none} #gl{cursor:grab} #gl:active{cursor:grabbing}
 .gros[aria-pressed=true]{background:var(--texte);color:#0d1517;border-color:var(--texte)}
 #onglets .gros{min-height:56px;font-size:17px}
 
+/* Chemin d'un méridien */
+#chemin{display:grid;gap:8px;padding:8px 10px 10px;background:var(--plan);border:1px solid var(--trait);border-radius:18px;min-width:0}
+.ch-tete{display:flex;align-items:center;gap:10px;min-width:0} .ch-tete>div{flex:1;min-width:0} .ch-tete .fermer{width:44px;height:44px}
+.ch-tete b,.ch-tete small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .ch-tete b{font-size:17px;line-height:1.25} .ch-tete small{color:var(--doux);font-size:14px}
+.ch-point{flex:none;width:14px;height:14px;margin-left:4px;border-radius:50%;background:var(--c);box-shadow:0 0 10px 2px var(--c)}
+.ch-fil{height:4px;border-radius:2px;background:var(--plan2);overflow:hidden} #ch-barre{height:100%;background:var(--c);transform:scaleX(0);transform-origin:0 0}
+#chemin .gros{min-height:48px;padding:0 4px} #chemin .gros:disabled{opacity:.4}
+.marche #vues,.marche #onglets{display:none}
+.voir{flex:none;width:46px;height:46px;align-self:center;border-radius:50%;border:1px solid var(--trait);background:var(--plan2);color:var(--c);font-size:18px;line-height:1}
+.deux{display:flex;flex-wrap:wrap;gap:0 8px}
+
 /* Panneaux */
 .panneau{position:fixed;z-index:7;left:0;right:0;bottom:0;height:58vh;height:58dvh;display:flex;flex-direction:column;background:var(--plan);border-top:1px solid var(--trait);border-radius:20px 20px 0 0}
 .tete{display:flex;align-items:center;gap:8px;padding:10px 10px 8px 18px}
@@ -49,13 +60,13 @@ body #scene #gl{touch-action:none} #gl{cursor:grab} #gl:active{cursor:grabbing}
 /* Liste des méridiens */
 .mer{border-bottom:1px solid var(--trait)}
 .mer-rang{display:flex;align-items:stretch;gap:4px}
-.bascule{flex:1;display:flex;align-items:center;gap:14px;min-height:64px;text-align:left;padding:8px 0;min-width:0}
+.bascule{flex:1;display:flex;align-items:center;gap:8px;min-height:64px;text-align:left;padding:8px 0;min-width:0}
 .pastille{flex:none;width:44px;height:26px;border-radius:13px;border:2px solid var(--c);position:relative;transition:background .15s}
 .pastille::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--c);transition:transform .15s,background .15s}
 [aria-pressed=true]>.pastille{background:var(--c)}
 [aria-pressed=true]>.pastille::after{transform:translateX(18px);background:#0d1517}
 .bascule b{display:block;font-size:17px;line-height:1.25} .bascule small{color:var(--doux);font-size:14px}
-.plus{flex:none;min-width:76px;color:var(--doux);font-weight:600;font-size:15px}
+.plus{flex:none;min-width:62px;padding:0 2px;color:var(--doux);font-weight:600;font-size:15px}
 .groupe{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:18px 0 8px;position:sticky;top:0;z-index:1;background:var(--plan)}
 .groupe:first-child{padding-top:4px} .groupe h3{margin:0;font-size:16px;color:var(--or)} .groupe .puce{white-space:nowrap;flex:none}
 .sigle{font-size:14px;font-weight:600;color:var(--c);margin-left:4px}
@@ -107,6 +118,9 @@ dl{margin:0} dt{color:var(--doux);font-size:14px;margin-top:10px} dd{margin:1px 
   #avis{left:var(--lat);font-size:14px}
   #bas{left:var(--lat);right:0;display:flex;justify-content:center;padding-bottom:20px}
   #vues{grid-auto-columns:minmax(104px,136px)} #onglets{display:contents} #onglets .gros{display:none}
+  .marche #vues{display:grid}
+  #chemin{position:absolute;bottom:88px;width:min(460px,calc(100% - 24px))}
+  body:has(#fiche:not([hidden])) #chemin{left:12px;width:min(460px,calc(100% - var(--lat) - 36px))}
   .panneau{height:auto}
   #p-mer,#p-cat{top:64px;left:0;right:auto;width:var(--lat);border-radius:0;border-top:0;border-right:1px solid var(--trait)}
   #p-mer .fermer,#p-cat .fermer{display:none}
@@ -124,6 +138,11 @@ dl{margin:0} dt{color:var(--doux);font-size:14px;margin-top:10px} dd{margin:1px 
 
 <nav id="tabs" hidden></nav>
 <div id="bas">
+  <div id="chemin" role="group" aria-label="Chemin du méridien" hidden>
+    <div class="ch-tete"><span class="ch-point"></span><div><b id="ch-nom"></b><small id="ch-ou"></small></div><button class="fermer" aria-label="Fermer le chemin">✕</button></div>
+    <div class="ch-fil"><div id="ch-barre"></div></div>
+    <div class="rang"><button class="gros" id="ch-jeu">Pause</button><button class="gros" id="ch-lent" aria-pressed="false">Lent</button><button class="gros" id="ch-suivi" aria-pressed="true">Suivre</button></div>
+  </div>
   <div class="rang" id="vues">
     <button class="gros" data-vue="face">Face</button><button class="gros" data-vue="dos">Dos</button><button class="gros" data-vue="profil">Profil</button><button class="gros" data-vue="reset">Réinitialiser</button>
   </div>
@@ -1036,31 +1055,31 @@ function courbe(via,median){
 /* Ruban à largeur constante à l'écran, légèrement ramené vers la caméra */
 const uni={res:{value:new THREE.Vector2(1,1)}, dpr:{value:1}, ech:{value:1}, eps:{value:0}};
 function matiereRuban(hex,pointille){
-  return new THREE.ShaderMaterial({uniforms:{...uni,col:{value:new THREE.Color(hex)},tiret:{value:pointille?1:0}}, transparent:true, side:THREE.DoubleSide, depthWrite:false,
+  return new THREE.ShaderMaterial({uniforms:{...uni,col:{value:new THREE.Color(hex)},tiret:{value:pointille?1:0},op:{value:1}}, transparent:true, side:THREE.DoubleSide, depthWrite:false,
     vertexShader:`attribute vec3 tan3;attribute float cote;attribute float lg;uniform vec2 res;uniform float dpr,ech;varying float vL;varying float vC;
       void main(){ vec4 a=modelViewMatrix*vec4(position,1.); a.xyz*=1.-.55/length(a.xyz); vec4 b=a+modelViewMatrix*vec4(tan3,0.)*.5;
       vec4 ca=projectionMatrix*a, cb=projectionMatrix*b; vec2 d=(cb.xy/cb.w-ca.xy/ca.w)*res; d=length(d)<1e-5?vec2(1.,0.):normalize(d);
       float w=(3.6*ech+1.6)*dpr; ca.xy+=vec2(-d.y,d.x)*cote*w/res*ca.w; vL=lg; vC=cote; gl_Position=ca; }`,
-    fragmentShader:`uniform vec3 col;uniform float tiret;varying float vL;varying float vC;
-      void main(){ if(tiret>.5&&fract(vL/1.8)>.55)discard; float a=1.-smoothstep(.62,1.,abs(vC)); gl_FragColor=vec4(col,a*(tiret>.5?.85:1.)); #include <colorspace_fragment>
+    fragmentShader:`uniform vec3 col;uniform float tiret,op;varying float vL;varying float vC;
+      void main(){ if(tiret>.5&&fract(vL/1.8)>.55)discard; float a=1.-smoothstep(.62,1.,abs(vC)); gl_FragColor=vec4(col,a*op*(tiret>.5?.85:1.)); #include <colorspace_fragment>
       }`.replace("; #include",";\n#include")});
 }
-function ruban(cs,mat){
+function ruban(cs,mat,debut){
   const P=[],T=[],C=[],L=[],I=[]; let b=0;
-  for(const c of cs){ let l=0;
+  cs.forEach((c,ic)=>{ let l=debut?debut[ic]:0;
     c.forEach((s,i)=>{ const q=c[Math.min(i+1,c.length-1)].p.clone().sub(c[Math.max(i-1,0)].p).normalize(), o=s.p.clone().addScaledVector(s.n,.08); if(i)l+=s.p.distanceTo(c[i-1].p);
       for(const k of[-1,1]){P.push(o.x,o.y,o.z);T.push(q.x,q.y,q.z);C.push(k);L.push(l);}
       if(i){const j=b+i*2;I.push(j-2,j-1,j,j,j-1,j+1);} });
-    b+=c.length*2; }
+    b+=c.length*2; });
   const g=new THREE.BufferGeometry(); const A=(n,v,k)=>g.setAttribute(n,new THREE.Float32BufferAttribute(v,k));
   A("position",P,3);A("tan3",T,3);A("cote",C,1);A("lg",L,1);g.setIndex(I);
   const m=new THREE.Mesh(g,mat); m.frustumCulled=false; m.renderOrder=1; return m;
 }
 const miroir=c=>c.map(s=>({p:new V3(-s.p.x,s.p.y,s.p.z),n:new V3(-s.n.x,s.n.y,s.n.z)}));
 function construireTrace(t){
-  const g=new THREE.Group();
+  const g=new THREE.Group(); t.segs=t.trajet.map(s=>({via:s.via,type:s.trait,c:courbe(s.via,t.median)}));
   for(const type of["plein","pointille"]){
-    const cs=t.trajet.filter(s=>s.trait===type).map(s=>courbe(s.via,t.median)); if(!cs.length)continue;
+    const cs=t.segs.filter(s=>s.type===type).map(s=>s.c); if(!cs.length)continue;
     g.add(ruban(t.median?cs:cs.concat(cs.map(miroir)),matiereRuban(t.couleur,type==="pointille")));
   }
   t.objet=g; scene.add(g);
@@ -1109,12 +1128,100 @@ function construirePoints(){
       }`}));
   points.frustumCulled=false; points.renderOrder=2; scene.add(points);
 }
+const BLANC=new THREE.Color("#fff");
 function majPoints(){
   const a=points.geometry.attributes, c=new THREE.Color();
-  marques.forEach((m,i)=>{ const p=m.pt, sel=choisi===m; m.vu=sel||!!traceVisible(p); c.set(couleur(p)); a.couleur.setXYZ(i,c.r,c.g,c.b);
-    const ouv=p.ouvre&&m.vu; a.genre.setX(i,sel?2:ouv?1:0); a.taille.setX(i,!m.vu?0:sel?25:ouv?20:10.5); });
+  marques.forEach((m,i)=>{ const p=m.pt, sel=choisi===m; m.vu=sel||!!traceVisible(p); c.set(couleur(p)); const et=sel?null:etape(p); if(et===0)c.multiplyScalar(.3); else if(et===2)c.lerp(BLANC,.6); a.couleur.setXYZ(i,c.r,c.g,c.b);
+    const ouv=p.ouvre&&m.vu; a.genre.setX(i,sel?2:ouv?1:0); a.taille.setX(i,!m.vu?0:sel?25:et===2?24:ouv?20:et===1?12.5:10.5); });
   for(const k of["couleur","genre","taille"])a[k].needsUpdate=true; bouge();
 }
+
+/* ── Chemin : une lumière parcourt le méridien du premier au dernier point ── */
+const VITESSE=9; // cm de tracé par seconde (moins pour les tracés courts : 8 s au minimum)
+let chemin=null;
+/* Horaire de chaque tronçon, compté en cm : une branche démarre quand la lumière atteint son point de départ */
+function planifier(t){
+  if(t.plan)return t.plan;
+  const S=t.segs.map(({c,type,via})=>{ const L=[0]; for(let i=1;i<c.length;i++)L.push(L[i-1]+c[i].p.distanceTo(c[i-1].p));
+    const codes=via.filter(v=>typeof v==="string"), l=[]; c.forEach((s,i)=>{ if(s.fixe)l.push(L[i]); }); return {c,L,type,long:L[L.length-1],pts:codes.map((code,i)=>({code,l:l[i]})),a:typeof via[0]==="string"?via[0]:"",t0:null}; });
+  const faits=[], pose=(s,t0)=>{ s.t0=t0; faits.push(s); }; pose(S[0],0);
+  while(faits.length<S.length){ let suivi=false;
+    for(const s of S){ if(s.t0!==null)continue; const jumeau=faits.find(q=>q.a===s.a); if(jumeau){ pose(s,jumeau.t0); suivi=true; continue; }
+      const venus=S.filter(q=>q!==s&&q.pts.some(x=>x.code===s.a&&x.l>0)); if(venus.length&&venus.every(q=>q.t0!==null)){ pose(s,Math.max(...venus.map(q=>q.t0+q.pts.find(x=>x.code===s.a).l))); suivi=true; } }
+    if(!suivi)pose(S.find(s=>s.t0===null),Math.max(...faits.map(s=>s.t0+s.long))); }
+  const quand=new Map(); for(const s of S)for(const x of s.pts)quand.set(x.code,Math.min(quand.get(x.code)??1e9,s.t0+x.l));
+  const total=Math.max(...S.map(s=>s.t0+s.long)), plan={S,quand,total,cles:[]};
+  // angles de caméra : garder la lumière visible en tournant le moins possible
+  let av=null; const PAS=5;
+  for(let u=0;u<total+PAS;u+=PAS){
+    const T=tetes(plan,Math.min(u,total)), m=T.reduce((a,x)=>a.add(x.p),new V3()).divideScalar(T.length), ecartT=Math.max(...T.map(x=>x.p.distanceTo(m))); let mieux=-9, k=null;
+    for(let i=0;i<24;i++)for(const pitch of[0,.35,-.35,.8,-.95]){ const yaw=i*Math.PI/12-Math.PI, d=direction({yaw,pitch}); let q=0;
+      for(const x of T){ const n=d.dot(x.n); if(n>.15&&!G.rayon(x.p.clone().addScaledVector(x.n,.7),d,95,false))q+=(.6+.4*n)/T.length; }
+      const dy=Math.abs(Math.atan2(Math.sin(yaw-(av?av.yaw:0)),Math.cos(yaw-(av?av.yaw:0)))); q-=(av?.25:.06)*dy+.3*Math.abs(pitch)+(av?.2*Math.abs(pitch-av.pitch):0); if(q>mieux){mieux=q;k={yaw,pitch};} }
+    if(av)k.yaw=av.yaw+Math.atan2(Math.sin(k.yaw-av.yaw),Math.cos(k.yaw-av.yaw)); av={x:m.x,y:m.y,z:m.z,...k,e:ecartT}; plan.cles.push(av); }
+  const B=plan.cles; plan.cles=B.map((k,i)=>{ const V=[-1,0,1].map(j=>B[clamp(i+j,0,B.length-1)]), r={}; for(const c in k)r[c]=(V[0][c]+V[1][c]*2+V[2][c])/4; return r; }); plan.pas=PAS;
+  return t.plan=plan;
+}
+/* Position des lumières (côté gauche du corps) à l'instant u */
+function tetes(plan,u){ const R=[];
+  for(const s of plan.S){ const l=u-s.t0; if(l<0||l>s.long)continue; let a=0,b=s.L.length-1; while(b-a>1){ const m=(a+b)>>1; if(s.L[m]<=l)a=m; else b=m; }
+    const k=(l-s.L[a])/(s.L[b]-s.L[a]||1); R.push({p:s.c[a].p.clone().lerp(s.c[b].p,k),n:s.c[a].n.clone().lerp(s.c[b].n,k).normalize(),s,l}); }
+  return R.length?R:[plan.S.reduce((a,b)=>b.t0+b.long>a.t0+a.long?b:a)].map(s=>({p:s.c[s.c.length-1].p.clone(),n:s.c[s.c.length-1].n.clone(),s,l:s.long})); }
+function cameraChemin(u){ const {cles,pas}=chemin.plan, i=clamp(u/pas,0,cles.length-1), a=cles[Math.floor(i)], b=cles[Math.ceil(i)], f=i%1, o={}; for(const c in a)o[c]=a[c]+(b[c]-a[c])*f;
+  const e=o.e; delete o.e; const t=2*Math.tan(cam.fov*Math.PI/360); // assez loin pour situer la partie du corps et garder toutes les branches à l'écran
+  o.dist=Math.min(distGlobale(),Math.max(125*clamp(innerHeight/zone.h,1,1.8),(2*e+22)/t*innerHeight/Math.min(zone.h,zone.w))); return o; }
+function vueEnsemble(t){ let mieux=-1,yaw=0; for(let i=0;i<16;i++){ const y=i*Math.PI/8,d=direction({yaw:y,pitch:0}); let q=0; for(const s of t.segs)for(const x of s.c){ q+=Math.max(0,x.n.dot(d))+(t.median?0:Math.max(0,x.n.z*d.z-x.n.x*d.x)); } if(q>mieux+1e-6){mieux=q;yaw=y;} }
+  return {yaw,pitch:0,dist:distGlobale(),x:0,y:86,z:0}; }
+function matiereLumiere(hex,pointille,u){
+  return new THREE.ShaderMaterial({uniforms:{...uni,col:{value:new THREE.Color(hex)},tiret:{value:pointille?1:0},u}, transparent:true, side:THREE.DoubleSide, depthWrite:false,
+    vertexShader:`attribute vec3 tan3;attribute float cote;attribute float lg;uniform vec2 res;uniform float dpr,ech;varying float vL;varying float vC;
+      void main(){ vec4 a=modelViewMatrix*vec4(position,1.); a.xyz*=1.-.8/length(a.xyz); vec4 b=a+modelViewMatrix*vec4(tan3,0.)*.5;
+      vec4 ca=projectionMatrix*a, cb=projectionMatrix*b; vec2 d=(cb.xy/cb.w-ca.xy/ca.w)*res; d=length(d)<1e-5?vec2(1.,0.):normalize(d);
+      ca.xy+=vec2(-d.y,d.x)*cote*13.*ech*dpr/res*ca.w; vL=lg; vC=cote; gl_Position=ca; }`,
+    fragmentShader:`uniform vec3 col;uniform float tiret,u;varying float vL;varying float vC;
+      void main(){ if(vL>u)discard; float d=abs(vC), k=exp((vL-u)/6.), c=1.-smoothstep(.24,.38,d), h=(1.-d)*(1.-d)*(.42+.5*k);
+        if(tiret>.5&&fract(vL/1.8)>.55)c*=k; gl_FragColor=vec4(mix(col,vec3(1.),c*(.18+.75*k)),max(c,h));
+        #include <colorspace_fragment>
+      }`});
+}
+function lancerChemin(id){
+  const t=parTrace.get(id), avant=chemin?chemin.avant:new Set(visibles); if(chemin)eteindre();
+  if(!$("#fiche").hidden)fermerFiche(); if(!PC.matches)$("#p-mer").hidden=$("#p-cat").hidden=true;
+  visibles.clear(); visibles.add(id); if(!t.objet)construireTrace(t);
+  const plan=planifier(t), u={value:0}, g=new THREE.Group();
+  for(const type of["plein","pointille"]){ const S=plan.S.filter(s=>s.type===type); if(!S.length)continue; const cs=S.map(s=>s.c), d=S.map(s=>s.t0);
+    g.add(ruban(t.median?cs:cs.concat(cs.map(miroir)),matiereLumiere(t.couleur,type==="pointille",u),t.median?d:d.concat(d))); }
+  const N=plan.S.length*2, tg=new THREE.BufferGeometry(); tg.setAttribute("position",new THREE.BufferAttribute(new Float32Array(N*3),3)); tg.setDrawRange(0,0);
+  const tm=new THREE.Points(tg,new THREE.ShaderMaterial({uniforms:{...uni,col:{value:new THREE.Color(t.couleur)}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    vertexShader:`uniform float dpr,ech;void main(){ vec4 a=modelViewMatrix*vec4(position,1.); a.xyz*=1.-1.6/length(a.xyz); gl_Position=projectionMatrix*a; gl_PointSize=54.*ech*dpr; }`,
+    fragmentShader:`uniform vec3 col;void main(){ float r=length(gl_PointCoord-.5)*2.; if(r>1.)discard; float c=1.-smoothstep(.16,.26,r), h=pow(1.-r,2.2); gl_FragColor=vec4(mix(col,vec3(1.),c),max(c,h*.85));
+      #include <colorspace_fragment>
+    }`}));
+  tm.frustumCulled=false; tm.renderOrder=4; g.add(tm); scene.add(g); t.objet.children.forEach(m=>m.material.uniforms.op.value=.3);
+  chemin={t,plan,u,g,tm,avant,pause:false,fini:false,suivi:!calme.matches,lent:chemin?chemin.lent:false,dernier:0,exact:0,atteints:-1};
+  $("#ch-nom").textContent=t.nom+(t.groupe==="principal"?" ("+t.id+")":""); $("#chemin").style.setProperty("--c",t.couleur); $("#chemin").hidden=false; document.body.classList.add("marche");
+  majOnglets(); cadrer(); majVisibles(); rejouer();
+}
+function rejouer(){ const c=chemin; c.u.value=0; c.pause=c.fini=false; c.dernier=0; c.atteints=-1; c.suivi=!calme.matches; aller(c.suivi?cameraChemin(0):vueEnsemble(c.t),950); avancer(0); majBarre(); }
+function pauserChemin(p){ if(!chemin||chemin.fini)return; chemin.pause=p; chemin.dernier=0; majBarre(); bouge(); }
+function lacherSuivi(){ if(chemin&&chemin.suivi){ chemin.suivi=false; majBarre(); } }
+function majBarre(){ const c=chemin; $("#ch-jeu").textContent=c.fini?"Revoir":c.pause?"Reprendre":"Pause"; $("#ch-lent").setAttribute("aria-pressed",c.lent); $("#ch-suivi").setAttribute("aria-pressed",c.suivi&&!c.fini); $("#ch-suivi").disabled=c.fini; }
+function avancer(du){ const c=chemin, {plan,t}=c; c.u.value+=du; const u=c.u.value;
+  if(u>=plan.total){ c.u.value=1e6; c.fini=true; c.tm.geometry.setDrawRange(0,0); $("#ch-ou").textContent="Chemin complet : "+plan.S[0].pts[0].code+" → "+finChemin(plan); $("#ch-barre").style.transform="none"; majPoints(); if(c.suivi)aller(vueEnsemble(t),1400); majBarre(); return; }
+  const T=tetes(plan,u), a=c.tm.geometry.attributes.position; let n=0; for(const x of T){ const p=x.p.addScaledVector(x.n,.1); a.setXYZ(n++,p.x,p.y,p.z); if(!t.median)a.setXYZ(n++,-p.x,p.y,p.z); } a.needsUpdate=true; c.tm.geometry.setDrawRange(0,n);
+  const ou=T.map(({s,l})=>{ const i=s.pts.findIndex(x=>x.l>l), b=i<0?null:s.pts[i], q=s.pts.filter(x=>x.l<=l).pop(); return (b?(q?q.code+" → ":"")+b.code:"depuis "+(q?q.code:s.a)); }).join(" · ")+(T.some(x=>x.s.type==="pointille")?" (schématique)":"");
+  if(ou!==c.ou){ c.ou=ou; $("#ch-ou").textContent=ou; } $("#ch-barre").style.transform=`scaleX(${(u/plan.total).toFixed(4)})`;
+  let k=0; for(const q of plan.quand.values())if(q<=u)k+=q>u-4?1000:1; if(k!==c.atteints){ c.atteints=k; majPoints(); } }
+const finChemin=plan=>{ const s=plan.S.reduce((a,b)=>b.t0+b.long>a.t0+a.long?b:a); return s.pts[s.pts.length-1].code; };
+/* 0 : pas encore atteint, 1 : atteint, 2 : la lumière y passe ; null : hors chemin */
+function etape(p){ const q=chemin&&chemin.plan.quand.get(p.code); return q===undefined||q===null?null:q>chemin.u.value?0:!chemin.fini&&q>chemin.u.value-4?2:1; }
+function marcher(t){ const c=chemin; if(!c||c.pause||c.fini)return false; if(anim){ c.dernier=0; return true; }
+  const dt=c.dernier?Math.min(.1,(t-c.dernier)/1000):0; c.dernier=t; avancer(dt*Math.min(VITESSE,c.plan.total/8)*(c.lent?.45:1));
+  if(c.suivi&&!c.fini&&!doigts.size){ const o=cameraChemin(c.u.value+2), k=1-Math.exp(-dt*2.6); o.yaw=vue.yaw+Math.atan2(Math.sin(o.yaw-vue.yaw),Math.cos(o.yaw-vue.yaw)); for(const x in vue)vue[x]+=(o[x]-vue[x])*k; vyaw=vpitch=0; }
+  bouge(); return true; }
+function eteindre(){ const c=chemin; scene.remove(c.g); c.g.children.forEach(m=>{m.geometry.dispose();m.material.dispose();}); c.t.objet.children.forEach(m=>m.material.uniforms.op.value=1); }
+function fermerChemin(restaurer=true){ if(!chemin)return; const c=chemin; eteindre(); chemin=null; if(restaurer){ visibles.clear(); c.avant.forEach(x=>visibles.add(x)); }
+  $("#chemin").hidden=true; document.body.classList.remove("marche"); cadrer(); if(restaurer){ majVisibles(); if(!choisi)reculer(); } }
 
 /* ── Caméra orbitale ── */
 const vue={yaw:0,pitch:0,dist:420,x:0,y:86,z:0}, but={...vue}; let anim=null, sale=true, pose=0, poseT=0, vyaw=0, vpitch=0, zone={w:1,h:1,x:0,y:0};
@@ -1124,12 +1231,12 @@ function direction(o=vue){ return new V3(Math.sin(o.yaw)*Math.cos(o.pitch),Math.
 function cadrer(){ // zone réellement libre de l'écran, hors panneaux
   const entier=(anim?anim.vers:vue).dist>distGlobale()*.93;
   const w=innerWidth,h=innerHeight; let x0=0,x1=w,y0=$("#avis").offsetHeight,y1=h; const pan=$$(".panneau:not([hidden])");
-  if(PC.matches){ x0=$("#tabs").offsetWidth; y1=h-84; if(!$("#fiche").hidden)x1=$("#fiche").getBoundingClientRect().left; }
+  if(PC.matches){ x0=$("#tabs").offsetWidth; y1=h-84-(chemin?$("#chemin").offsetHeight+8:0); if(!$("#fiche").hidden)x1=$("#fiche").getBoundingClientRect().left; }
   else if(PAYSAGE.matches){ y1=h-$("#bas").offsetHeight; const p=pan[0]; if(p)x1=p.getBoundingClientRect().left; }
   else { y1=h-$("#bas").offsetHeight; for(const p of pan)y1=Math.min(y1,h-p.offsetHeight); }
   zone={w:Math.max(80,x1-x0),h:Math.max(120,y1-y0),x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2};
   cam.setViewOffset(w,h,-zone.x,-zone.y,w,h); bouge();
-  if(entier&&!choisi)aller({...(anim?anim.vers:vue),dist:distGlobale(),x:0,y:86,z:0},350); // garde le corps entier visible
+  if(entier&&!choisi&&!chemin)aller({...(anim?anim.vers:vue),dist:distGlobale(),x:0,y:86,z:0},350); // garde le corps entier visible
 }
 function taille(){
   const w=LE=innerWidth,h=HE=innerHeight,d=Math.min(devicePixelRatio||1,2); rendu.setPixelRatio(d); rendu.setSize(w,h,false);
@@ -1142,12 +1249,12 @@ function aller(o,ms=750){
 function reculer(ms){ aller({dist:distGlobale(),x:0,y:86,z:0},ms); }
 let boucle=0; function reveille(){ if(!boucle)boucle=requestAnimationFrame(trame); }
 function trame(t){
-  boucle=0; let encore=false;
+  boucle=0; let encore=marcher(t);
   if(anim){ const k=clamp((t-anim.t0)/anim.ms,0,1),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2; for(const c in vue)vue[c]=anim.de[c]+(anim.vers[c]-anim.de[c])*e; if(k>=1)anim=null; bouge(); }
   else if(!doigts.size&&(Math.abs(vyaw)>2e-4||Math.abs(vpitch)>2e-4)){ vue.yaw+=vyaw; vue.pitch=clamp(vue.pitch+vpitch,-1.5,1.5); vyaw*=.92; vpitch*=.92; bouge(); }
   if(sale){
     sale=false; encore=true; const d=direction(); cam.position.set(vue.x,vue.y,vue.z).addScaledVector(d,vue.dist); cam.lookAt(vue.x,vue.y,vue.z); cam.updateMatrixWorld();
-    uni.ech.value=clamp(Math.pow(260/vue.dist,.38),.85,1.9); rendu.render(scene,cam); etiquettes(false);
+    uni.ech.value=clamp(Math.pow(260/vue.dist,.38),.85,1.9); rendu.render(scene,cam); const net=chemin&&!chemin.pause&&t-chemin.exact>300; if(net)chemin.exact=t; etiquettes(net);
   } else if(t-poseT>140){ etiquettes(true); } else encore=true;
   if(encore||anim)reveille();
 }
@@ -1163,8 +1270,8 @@ const POLICES=[17,15,13.5].map((t,r)=>`${r<2?700:600} ${t}px ${POLICE}`), largeu
 function largeur(code,r){ const k=code+r; let w=largeurs.get(k); if(w===undefined){ ctx.font=POLICES[r]; w=ctx.measureText(code).width; largeurs.set(k,w); } return w; }
 function etiquettes(exact){
   const d=uni.dpr.value; ctx.setTransform(d,0,0,d,0,0); ctx.clearRect(0,0,LE,HE);
-  const pres=vue.dist<150, L=[];
-  for(const m of marques){ if(!m.vu)continue; const sel=m===choisi, ouv=m.pt.ouvre; if(!pres&&!sel&&!ouv)continue; if(!libre(m,exact))continue;
+  const pres=vue.dist<(chemin&&!chemin.fini?distGlobale()*.8:150), L=[];
+  for(const m of marques){ if(!m.vu)continue; const et=etape(m.pt), sel=m===choisi||et===2, ouv=m.pt.ouvre; if(et===0&&m!==choisi)continue; if(!pres&&!sel&&!ouv)continue; if(!libre(m,exact))continue;
     const e=ecran(m); if(e.z>1||e.x<-20||e.y<0||e.x>LE+20||e.y>HE)continue; L.push({m,e,r:sel?0:ouv?1:2}); }
   L.sort((a,b)=>a.r-b.r); const pris=[], forts=L.filter(q=>q.r<2); ctx.textBaseline="middle"; ctx.lineJoin="round"; ctx.lineWidth=4; ctx.strokeStyle="rgba(8,16,18,.88)"; let rang=-1; for(const q of L)largeur(q.m.pt.code,q.r);
   for(const{m,e,r}of L){
@@ -1190,21 +1297,22 @@ function gestes(){
     tap=doigts.size===1&&e.button===0?{x:e.clientX,y:e.clientY,t:performance.now()}:null; geste=doigts.size===2?paire():null; });
   cv.addEventListener("pointermove",e=>{ const o=doigts.get(e.pointerId); if(!o){ if(e.pointerType==="mouse")cv.style.cursor=viser(e.clientX,e.clientY,14)?"pointer":""; return; }
     const dx=e.clientX-o.x, dy=e.clientY-o.y; o.x=e.clientX; o.y=e.clientY; if(tap&&Math.hypot(o.x-tap.x,o.y-tap.y)>9)tap=null;
-    if(doigts.size===2){ const n=paire(); zoomer(geste.d/n.d,n.x,n.y); deplacer(n.x-geste.x,n.y-geste.y); geste=n; }
-    else if(doigts.size===1&&!tap){ if(e.buttons&2||e.buttons&4||e.shiftKey)deplacer(dx,dy);
+    if(doigts.size===2){ lacherSuivi(); const n=paire(); zoomer(geste.d/n.d,n.x,n.y); deplacer(n.x-geste.x,n.y-geste.y); geste=n; }
+    else if(doigts.size===1&&!tap){ lacherSuivi(); if(e.buttons&2||e.buttons&4||e.shiftKey)deplacer(dx,dy);
       else { const k=.0085*clamp(vue.dist/260,.3,1); vyaw=-dx*k; vpitch=dy*k; vue.yaw+=vyaw; vue.pitch=clamp(vue.pitch+vpitch,-1.5,1.5); o.t=performance.now(); } }
     bouge(); });
   const fin=e=>{ const o=doigts.get(e.pointerId); if(!o)return; doigts.delete(e.pointerId); geste=doigts.size===2?paire():null; if(!o.t||performance.now()-o.t>60||doigts.size)vyaw=vpitch=0;
     if(tap&&e.type==="pointerup"&&performance.now()-tap.t<500){ const m=viser(tap.x,tap.y,e.pointerType==="mouse"?16:28); if(m)choisir(m); } tap=null; reveille(); };
   cv.addEventListener("pointerup",fin); cv.addEventListener("pointercancel",fin); cv.addEventListener("lostpointercapture",fin);
   const lacher=()=>{ doigts.clear(); geste=tap=null; vyaw=vpitch=0; }; addEventListener("blur",lacher); document.addEventListener("visibilitychange",()=>{ lacher(); if(!document.hidden)bouge(); }); // appel entrant, changement d'appli
-  cv.addEventListener("wheel",e=>{ e.preventDefault(); anim=null; zoomer(Math.exp(clamp(e.deltaY*(e.deltaMode?30:1),-240,240)*.0013),e.clientX,e.clientY); bouge(); },{passive:false});
+  cv.addEventListener("wheel",e=>{ e.preventDefault(); anim=null; lacherSuivi(); zoomer(Math.exp(clamp(e.deltaY*(e.deltaMode?30:1),-240,240)*.0013),e.clientX,e.clientY); bouge(); },{passive:false});
   cv.addEventListener("contextmenu",e=>e.preventDefault());
 }
 function viser(x,y,rayon){ let best=rayon,r=null; for(const m of marques){ if(!m.vu)continue; const e=ecran(m),d=Math.hypot(e.x-x,e.y-y)-(m.pt.ouvre?4:0); if(d<best&&libre(m,true)){best=d;r=m;} } return r; }
 
 /* ── Fiche ── */
 function choisir(m){
+  pauserChemin(true);
   choisi=m; const p=m.pt, M=MERIDIENS[p.mer], c=couleur(p);
   $("#f-code").innerHTML=`${p.code} <small>${esc(M.nom)} ${p.num}</small>`; $("#f-noms").innerHTML=`${esc(p.py)} <i>· ${esc(p.fr)}</i>`;
   const vx=p.traces.filter(t=>t!==p.ouvre&&t.groupe==="extra"), av=[]; if(p.av)av.push(p.av);
@@ -1235,10 +1343,10 @@ function fermerFiche(){ $("#fiche").hidden=true; choisi=null; $$(".res").forEach
 /* ── Panneau des méridiens ── */
 const GROUPES=[["extra","Vaisseaux extraordinaires"],["principal","Méridiens principaux"]];
 function listeMeridiens(){
-  const ligne=t=>`<div class="mer" style="--c:${t.couleur}"><div class="mer-rang"><button class="bascule" data-id="${t.id}" aria-pressed="false"><span class="pastille"></span><span><b>${esc(t.nom)}${t.groupe==="principal"?` <span class="sigle">${t.id}</span>`:""}</b><small>${esc(t.fr)}</small></span></button><button class="plus" aria-expanded="false" aria-label="Détails de ${esc(t.nom)}">Détails</button></div>
-    <div class="detail" hidden><p>${esc(t.resume)}</p><button class="gros" data-seul="${t.id}">Afficher seul</button><div class="puces">${t.ouverture?`<button class="puce ouv" data-code="${t.ouverture}">Ouverture : ${t.ouverture}</button>`:""}${t.codes.filter(c=>c!==t.ouverture).map((c,i,L)=>{const e=ecart(parCode.get(L[i-1]),parCode.get(c)); return (e&&!e.saut?`<span class="ecart">${e.court.replace("≈ ","≈")}</span>`:"")+`<button class="puce${t.groupe==="principal"&&parCode.get(c).ouvre?" ouv":""}" data-code="${c}">${c}</button>`;}).join("")}</div>${t.av?`<div class="av"><b>À vérifier.</b> ${esc(t.av)} En pointillé : parcours schématique.</div>`:""}</div></div>`;
+  const ligne=t=>`<div class="mer" style="--c:${t.couleur}"><div class="mer-rang"><button class="bascule" data-id="${t.id}" aria-pressed="false"><span class="pastille"></span><span><b>${esc(t.nom)}${t.groupe==="principal"?` <span class="sigle">${t.id}</span>`:""}</b><small>${esc(t.fr)}</small></span></button><button class="voir" data-chemin="${t.id}" aria-label="Montrer le chemin de ${esc(t.nom)}" title="Montrer le chemin">▶\uFE0E</button><button class="plus" aria-expanded="false" aria-label="Détails de ${esc(t.nom)}">Détails</button></div>
+    <div class="detail" hidden><p>${esc(t.resume)}</p><div class="deux"><button class="gros" data-chemin="${t.id}">Montrer le chemin</button><button class="gros" data-seul="${t.id}">Afficher seul</button></div><div class="puces">${t.ouverture?`<button class="puce ouv" data-code="${t.ouverture}">Ouverture : ${t.ouverture}</button>`:""}${t.codes.filter(c=>c!==t.ouverture).map((c,i,L)=>{const e=ecart(parCode.get(L[i-1]),parCode.get(c)); return (e&&!e.saut?`<span class="ecart">${e.court.replace("≈ ","≈")}</span>`:"")+`<button class="puce${t.groupe==="principal"&&parCode.get(c).ouvre?" ouv":""}" data-code="${c}">${c}</button>`;}).join("")}</div>${t.av?`<div class="av"><b>À vérifier.</b> ${esc(t.av)} En pointillé : parcours schématique.</div>`:""}</div></div>`;
   $("#liste-mer").innerHTML=GROUPES.map(([g,titre])=>`<div class="groupe"><h3>${titre}</h3><button class="puce" data-groupe="${g}"></button></div>`+TRACES.filter(t=>t.groupe===g).map(ligne).join("")).join("")+
-    `<p class="note">Trait plein : relie des points. Pointillé : parcours schématique, à vérifier. Cercle doré : point d'ouverture d'un vaisseau extraordinaire ; il est souvent situé hors du trajet de ce vaisseau.</p>`;
+    `<p class="note">▶\uFE0E : une lumière montre le chemin du méridien sur le corps.</p><p class="note">Trait plein : relie des points. Pointillé : parcours schématique, à vérifier. Cercle doré : point d'ouverture d'un vaisseau extraordinaire ; il est souvent situé hors du trajet de ce vaisseau.</p>`;
 }
 const duGroupe=g=>TRACES.filter(t=>t.groupe===g);
 function majVisibles(){ for(const t of TRACES){ if(visibles.has(t.id)&&!t.objet)construireTrace(t); if(t.objet)t.objet.visible=visibles.has(t.id); }
@@ -1280,11 +1388,11 @@ function panneau(id){ if(PC.matches){ongletPC=id;$("#p-mer").hidden=id!=="p-mer"
   else { const ouvrir=id&&$("#"+id).hidden; $("#p-mer").hidden=$("#p-cat").hidden=true; if(ouvrir){ $("#"+id).hidden=false; if(!$("#fiche").hidden)fermerFiche(); } } majOnglets(); cadrer(); }
 function majOnglets(){ $$("[data-ouvre]").forEach(b=>b.setAttribute("aria-pressed",!$("#"+b.dataset.ouvre).hidden)); }
 let garde=false, sien=false; // garde : une étape a été ajoutée à l'historique ; sien : retour demandé par l'appli
-const ouvert=()=>!PC.matches&&$$(".panneau").some(p=>!p.hidden);
+const ouvert=()=>!PC.matches&&(!!chemin||$$(".panneau").some(p=>!p.hidden));
 function majRetour(){ if(sien)return; if(ouvert()&&!garde){ garde=true; history.pushState({ui:1},""); } else if(!ouvert()&&garde){ sien=true; history.back(); } }
 function retour(){
   addEventListener("popstate",()=>{ garde=false; if(sien){ sien=false; majRetour(); return; }
-    if(PC.matches)return; if(!$("#fiche").hidden)fermerFiche(); $("#p-mer").hidden=$("#p-cat").hidden=true; majOnglets(); cadrer(); });
+    if(PC.matches)return; if(!$("#fiche").hidden)fermerFiche(); fermerChemin(); $("#p-mer").hidden=$("#p-cat").hidden=true; majOnglets(); cadrer(); });
   new MutationObserver(majRetour).observe(document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});
 }
 function interfaceUI(){
@@ -1292,11 +1400,16 @@ function interfaceUI(){
   $("#filtres").innerHTML=FILTRES.map(f=>`<button class="puce">${f}</button>`).join(""); listeMeridiens(); majCatalogue();
   let profil=1;
   $("#vues").onclick=e=>{ const v=e.target.dataset.vue; if(!v)return; const loin=vue.dist>distGlobale()*.6;
-    if(v==="reset"){ if(choisi)fermerFiche(); if(!PC.matches)$("#p-mer").hidden=$("#p-cat").hidden=true; majOnglets(); cadrer(); aller({yaw:0,pitch:0,dist:distGlobale(),x:0,y:86,z:0}); return; }
-    const deja=v==="profil"&&Math.abs(Math.abs(Math.sin(vue.yaw))-1)<.02&&Math.abs(vue.pitch)<.05; if(deja)profil=-Math.sign(Math.sin(vue.yaw));
+    if(v==="reset"){ fermerChemin(); if(choisi)fermerFiche(); if(!PC.matches)$("#p-mer").hidden=$("#p-cat").hidden=true; majOnglets(); cadrer(); aller({yaw:0,pitch:0,dist:distGlobale(),x:0,y:86,z:0}); return; }
+    lacherSuivi(); const deja=v==="profil"&&Math.abs(Math.abs(Math.sin(vue.yaw))-1)<.02&&Math.abs(vue.pitch)<.05; if(deja)profil=-Math.sign(Math.sin(vue.yaw));
     const o={yaw:v==="face"?0:v==="dos"?Math.PI:profil*Math.PI/2,pitch:0}; if(loin)Object.assign(o,{dist:distGlobale(),x:0,y:86,z:0}); aller(o); };
   document.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b)return; const d=b.dataset;
-    if(d.ouvre)panneau(d.ouvre); else if(d.code)ouvrirCode(d.code);
+    if(chemin&&(d.id||d.seul||d.groupe||d.montre||b.id==="rien"||b.id==="tout"))fermerChemin(false);
+    if(d.chemin)lancerChemin(d.chemin);
+    else if(b.id==="ch-jeu"){ if(chemin.fini)rejouer(); else pauserChemin(!chemin.pause); }
+    else if(b.id==="ch-lent"){ chemin.lent=!chemin.lent; majBarre(); }
+    else if(b.id==="ch-suivi"){ chemin.suivi=!chemin.suivi; majBarre(); if(chemin.suivi)aller(cameraChemin(chemin.u.value),600); }
+    else if(d.ouvre)panneau(d.ouvre); else if(d.code)ouvrirCode(d.code);
     else if(d.id){ visibles.has(d.id)?visibles.delete(d.id):visibles.add(d.id); majVisibles(); }
     else if(d.seul){ visibles.clear(); visibles.add(d.seul); majVisibles(); }
     else if(d.montre){ visibles.add(d.montre); majVisibles(); cadrer(); }
@@ -1304,10 +1417,10 @@ function interfaceUI(){
     else if(b.id==="rien"){ visibles.clear(); majVisibles(); } else if(b.id==="tout"){ TRACES.forEach(t=>visibles.add(t.id)); majVisibles(); }
     else if(b.classList.contains("plus")){ const x=b.closest(".mer").querySelector(".detail"); x.hidden=!x.hidden; b.textContent=x.hidden?"Détails":"Réduire"; b.setAttribute("aria-expanded",!x.hidden); }
     else if(b.parentNode.id==="filtres"){ $("#q").value=norme($("#q").value)===norme(b.textContent)?"":b.textContent; majCatalogue(); $("#p-cat .corps").scrollTop=0; }
-    else if(b.classList.contains("fermer")){ if(b.closest("#fiche"))fermerFiche(); else panneau(null); } });
+    else if(b.classList.contains("fermer")){ if(b.closest("#fiche"))fermerFiche(); else if(b.closest("#chemin"))fermerChemin(); else panneau(null); } });
   $("#q").addEventListener("input",()=>{majCatalogue();$("#p-cat .corps").scrollTop=0;});
   $("#q").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.target.blur(); const r=$(".res"); if(r&&$("#q").value.trim())ouvrirCode(r.dataset.code); } });
-  addEventListener("keydown",e=>{ if(e.key==="Escape"&&choisi)fermerFiche(); });
+  addEventListener("keydown",e=>{ if(e.key==="Escape"){ if(choisi)fermerFiche(); else fermerChemin(); } });
   const vv=window.visualViewport; if(vv)vv.addEventListener("resize",()=>{ // le clavier Android recouvre la page : le catalogue se place au-dessus
     const k=innerHeight-vv.height-vv.offsetTop, c=$("#p-cat").style, on=k>120&&vv.scale<1.05&&!PC.matches;
     c.top=on?"auto":""; c.bottom=on?k+"px":""; c.height=on?vv.height-$("#avis").offsetHeight+"px":""; });
@@ -1324,7 +1437,7 @@ const pause=()=>new Promise(r=>setTimeout(r,16));
   await pause(); const t0=performance.now(); construireScene(); $("#charge-t").textContent="Placement des points…"; await pause();
   preparerDonnees(); construirePoints(); for(const t of TRACES)if(visibles.has(t.id)){ construireTrace(t); await pause(); }
   interfaceUI(); retour(); gestes(); taille(); vue.dist=distGlobale(); majVisibles(); $("#charge").hidden=true;
-  window.APP={ecart,vue,rendu,aller,ouvrirCode,chercher,parCode,marques,visibles,temps:Math.round(performance.now()-t0),peau:()=>G,majVisibles,TRACES,viser,ecran,courbe,placer,cible:()=>anim?anim.vers:vue};
+  window.APP={lancerChemin,fermerChemin,planifier,tetes,parTrace,chemin:()=>chemin,ecart,vue,rendu,aller,ouvrirCode,chercher,parCode,marques,visibles,temps:Math.round(performance.now()-t0),peau:()=>G,majVisibles,TRACES,viser,ecran,courbe,placer,cible:()=>anim?anim.vers:vue};
   for(const t of TRACES)if(!t.objet){ await new Promise(r=>setTimeout(r,120)); if(!t.objet){construireTrace(t);t.objet.visible=visibles.has(t.id);} } // le reste en tâche de fond
 }catch(e){erreur(e);} })();
 })();
