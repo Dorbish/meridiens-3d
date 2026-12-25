@@ -11,7 +11,9 @@ Application web en français pour apprendre les méridiens et les points d'acupu
 - Les 8 vaisseaux extraordinaires, avec leurs points d'ouverture mis en évidence
 - Les 12 méridiens principaux
 - 361 points : code, pinyin, nom français, méridien et localisation anatomique en cun
-- Un catalogue avec recherche par code (`SP4`, `Rate 4`, `RP4`), nom (`Zusanli`), méridien ou partie du corps (`genou`)
+- Les bienfaits recherchés et les soins associés à chaque point, selon la tradition
+- La distance en cun entre chaque point et ses voisins
+- Un catalogue avec recherche par code (`SP4`, `Rate 4`, `RP4`), nom (`Zusanli`), méridien partie du corps (`genou`) ou trouble (`toux`)
 
 ## Utilisation
 
@@ -26,6 +28,8 @@ Pour l'utiliser sans connexion, télécharge `meridiens-3d.html` et ouvre-le ave
 ## Fiabilité
 
 - Les localisations sont résumées d'après la norme OMS 2008 (*WHO Standard Acupuncture Point Locations in the Western Pacific Region*).
+- Les distances viennent de la norme OMS quand elle donne un chiffre. Celles marquées « ≈ » sont estimées sur le modèle 3D.
+- Les soins sont traduits et résumés de [TCM Wiki](https://tcmwiki.com). Ce sont des usages traditionnels : pour la plupart, l'efficacité n'est pas prouvée. Ils ne remplacent pas un avis médical.
 - Les positions sur le mannequin 3D sont placées d'après ces repères et restent approximatives.
 - Les traductions de noms incertaines et les trajets variables selon les auteurs portent la mention « À vérifier ».
 - Les traits pointillés sont des parcours schématiques.
