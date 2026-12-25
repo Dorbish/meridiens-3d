@@ -14,6 +14,7 @@ Application web en français pour apprendre les méridiens et les points d'acupu
 - Les bienfaits recherchés et les soins associés à chaque point, selon la tradition
 - La distance en cun entre chaque point et ses voisins
 - Le chemin animé de chaque méridien : une lumière le parcourt sur le corps et la caméra la suit (bouton ▶)
+- Les organes en 3D dans le corps (bouton Organes), avec les bienfaits recherchés et les trajets internes des méridiens jusqu'à eux
 - Un catalogue avec recherche par code (`SP4`, `Rate 4`, `RP4`), nom (`Zusanli`), méridien partie du corps (`genou`) ou trouble (`toux`)
 
 ## Utilisation
@@ -34,6 +35,8 @@ Pour l'utiliser sans connexion, télécharge `meridiens-3d.html` et ouvre-le ave
 - Les positions sur le mannequin 3D sont placées d'après ces repères et restent approximatives.
 - Les traductions de noms incertaines et les trajets variables selon les auteurs portent la mention « À vérifier ».
 - Les traits pointillés sont des parcours schématiques.
+- Les trajets internes suivent le *Ling Shu*, chapitre 10, et [TCM Wiki](https://tcmwiki.com) ; leur dessin est schématique.
+- La forme et la place des organes sont simplifiées. Le Triple réchauffeur n'est pas un organe anatomique : il est dessiné en trois zones.
 
 ## Modifier les données
 
