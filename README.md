@@ -29,7 +29,7 @@ Pour l'utiliser sans connexion, télécharge `meridiens-3d.html` et ouvre-le ave
 
 ## Fiabilité
 
-- Les localisations sont résumées d'après la norme OMS 2008 (*WHO Standard Acupuncture Point Locations in the Western Pacific Region*).
+- Les localisations sont résumées d'après la norme 2008 de l'Organisation mondiale de la santé (OMS) sur l'emplacement des points d'acupuncture.
 - Les distances viennent de la norme OMS quand elle donne un chiffre. Celles marquées « ≈ » sont estimées sur le modèle 3D.
 - Les soins sont traduits et résumés de [TCM Wiki](https://tcmwiki.com). Ce sont des usages traditionnels : pour la plupart, l'efficacité n'est pas prouvée. Ils ne remplacent pas un avis médical.
 - Les positions sur le mannequin 3D sont placées d'après ces repères et restent approximatives.

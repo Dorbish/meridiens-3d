@@ -223,7 +223,7 @@ dl{margin:0} dt{color:var(--doux);font-size:14px;margin-top:10px} dd{margin:1px 
      Dans « via », mettre des codes de points ou des positions.
    ════════════════════════════════════════════════════════════════════ */
 
-const SOURCE = "Norme OMS 2008 (WHO Standard Acupuncture Point Locations in the Western Pacific Region)";
+const SOURCE = "Norme 2008 de l'Organisation mondiale de la santé (OMS) sur l'emplacement des points d'acupuncture";
 
 /* Méridien d'appartenance des points + abréviations comprises par la recherche */
 const MERIDIENS = {
@@ -243,7 +243,7 @@ const MERIDIENS = {
   CV:{nom:"Vaisseau conception",alias:["VC","RM","REN","Conception","JM","Ren Mai"]}
 };
 
-const SOURCE_SOINS = "TCM Wiki (tcmwiki.com), traduit et résumé";
+const SOURCE_SOINS = "site TCM Wiki (tcmwiki.com), traduit en français et résumé";
 /* Points le plus souvent cités comme déconseillés pendant la grossesse (revue Carr 2015 ; BL32 : enquête auprès de praticiens). */
 const GROSSESSE = ["LI4","SP6","GB21","BL60","BL67","LU7","BL32"];
 /* Thèmes (sans phrase : urg = urgences, autre = pas de bienfait général) : phrase affichée dans « Bienfaits », puis les soins qui s'y rattachent. */
@@ -1555,7 +1555,7 @@ function interfaceUI(){
 }
 
 /* ── Démarrage ── */
-function erreur(e){ console.error(e); $("#charge").hidden=false; $("#charge-t").textContent="L'affichage 3D n'a pas pu démarrer : "+e.message; }
+function erreur(e){ console.error(e); $("#charge").hidden=false; $("#charge-t").textContent="L'affichage 3D n'a pas pu démarrer. Recharge la page ou mets Chrome à jour."; }
 const pause=()=>new Promise(r=>setTimeout(r,16));
 (async()=>{ try{
   await pause(); const t0=performance.now(); construireScene(); $("#charge-t").textContent="Placement des points…"; await pause();
