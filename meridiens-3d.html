@@ -163,7 +163,7 @@ dl{margin:0} dt{color:var(--doux);font-size:14px;margin-top:10px} dd{margin:1px 
 <section class="panneau" id="p-cat" hidden aria-label="Catalogue des points">
   <div class="tete"><h2>Catalogue</h2><button class="fermer" aria-label="Fermer">✕</button></div>
   <div class="actions">
-    <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="SP4, Baihui, cheville, toux…" aria-label="Rechercher un point par code, nom, méridien, partie du corps ou trouble">
+    <input id="q" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="RP4, Baihui, cheville, toux…" aria-label="Rechercher un point par code, nom, méridien, partie du corps ou trouble">
     <div id="filtres"></div>
   </div>
   <div class="corps"><p id="compte" role="status"></p><div id="resultats"></div></div>
@@ -890,7 +890,10 @@ const CORPS_ORGANES={"poumon":{"p":"UQHpR2j/TQHjR6L/TAHjR+T/SwElSFr/PQElSKL/RAEl
 "use strict";
 (() => {
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const esc = t => String(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Codes français à l'affichage. Les données gardent les codes internationaux (LU7, SP4…), que la recherche accepte aussi */
+const SIGLES={LU:"P",LI:"GI",ST:"E",SP:"RP",HT:"C",SI:"IG",BL:"V",KI:"R",PC:"MC",TE:"TR",GB:"VB",LR:"F",GV:"VG",CV:"VC"};
+const sigle=id=>SIGLES[id]||id, fr=t=>String(t).replace(/\b(LU|LI|ST|SP|HT|SI|BL|KI|PC|TE|GB|LR|GV|CV)(?=\d)/g,m=>SIGLES[m]);
+const esc = t => fr(t).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
 const V3 = THREE.Vector3;
 
@@ -1048,7 +1051,7 @@ function preparerDonnees(){
   for(const d of POINTS){
     const m=d.code.match(/^([A-Z]+)(\d+)$/);
     if(!m||!MERIDIENS[m[1]]||parCode.has(d.code)) throw new Error("Point invalide ou en double : "+d.code);
-    parCode.set(d.code,{...d, mer:m[1], num:+m[2], traces:[], ouvre:null, propre:parTrace.get({GV:"DU",CV:"REN"}[m[1]]||m[1]), zones:d.region.split(",").map(x=>norme(x).trim())});
+    parCode.set(d.code,{...d, sig:fr(d.code), mer:m[1], num:+m[2], traces:[], ouvre:null, propre:parTrace.get({GV:"DU",CV:"REN"}[m[1]]||m[1]), zones:d.region.split(",").map(x=>norme(x).trim())});
   }
   for(const t of TRACES){
     const c=new Set(); t.trajet.forEach(s=>s.via.forEach(v=>typeof v==="string"&&c.add(v))); (t.aussi||[]).forEach(v=>c.add(v));
@@ -1197,7 +1200,7 @@ const organesDuPoint=p=>{ const m=organeDe(p.propre.id), L=ORGANES.filter(o=>o!=
 let interieur=false, organe=null, groupeOrg=null, peauMat, prepasse, verre={value:0};
 const LISTES=["p-mer","p-cat","p-org"], fermerListes=()=>LISTES.forEach(id=>$("#"+id).hidden=true);
 const idNoeud=c=>c[0]!=="@"?null:c.startsWith("@foyer")?"foyers":parOrgane.has(c.slice(1))?c.slice(1):null;
-const nomNoeud=c=>c[0]!=="@"?c:parOrgane.has(c.slice(1))?parOrgane.get(c.slice(1)).nom:LIEUX[c.slice(1)][0];
+const nomNoeud=c=>c[0]!=="@"?fr(c):parOrgane.has(c.slice(1))?parOrgane.get(c.slice(1)).nom:LIEUX[c.slice(1)][0];
 /* Bienfaits les plus fréquents parmi les points d'un méridien : [thème, nombre de points] */
 const bienfaitsDe=new Map(); function bienfaitsMeridien(mer){ if(!bienfaitsDe.has(mer)){ const n=new Map(); for(const p of parCode.values())if(p.propre.id===mer)for(const k of p.themes.keys())if(BIENFAITS[k].nom)n.set(k,(n.get(k)||0)+1); bienfaitsDe.set(mer,[...n].sort((a,b)=>b[1]-a[1])); } return bienfaitsDe.get(mer); }
 /* Trajet interne, dessiné pour chaque côté : les organes uniques gardent leur place, les autres étapes sont symétriques */
@@ -1239,23 +1242,23 @@ function majOrganes(){ if(!groupeOrg)return; const c=chemin, lies=c?c.plan.organ
 function effetChemin(u){ const {plan,t}=chemin; let q=null, o=null; for(const [k,a] of plan.quand){ if(a>u)continue; if(k[0]==="@"){ if(idNoeud(k)&&(!o||a>=o[1]))o=[k,a]; } else if(!q||a>=q[1])q=[k,a]; }
   const noms=(l,n)=>l.slice(0,n).map(k=>BIENFAITS[k].nom).join(", ").toLowerCase();
   if(o&&(u-o[1]<16||!q||o[1]>=q[1])){ const x=parOrgane.get(idNoeud(o[0])); return `<b>${esc(x.nom)}</b> ${!x.mer?"sur le trajet interne":x.mer===t.id?"organe du méridien : "+esc(noms(bienfaitsMeridien(x.mer).map(e=>e[0]),3)):"relié au méridien : "+esc(noms(bienfaitsMeridien(x.mer).map(e=>e[0]),2))}`; }
-  if(!q)return ""; const p=parCode.get(q[0]), l=[...p.themes.keys()].filter(k=>BIENFAITS[k].nom); return `<b>${p.code}</b> ${l.length?esc(noms(l,3)):""}`; }
+  if(!q)return ""; const p=parCode.get(q[0]), l=[...p.themes.keys()].filter(k=>BIENFAITS[k].nom); return `<b>${p.sig}</b> ${l.length?esc(noms(l,3)):""}`; }
 function bilanChemin(t){ const id=t.id, l=bienfaitsMeridien(id==="DU"?"DU":id==="REN"?"REN":id).slice(0,4); return l.length?"<b>Effets les plus cités</b> "+esc(l.map(([k])=>BIENFAITS[k].nom).join(", ").toLowerCase()):""; }
 function liensOrgane(id){ const R=[]; for(const t of TRACES){ if((INTERNES[t.id]||[]).some(s=>s.via.some(v=>typeof v==="string"&&idNoeud(v)===id)))R.push(t); } return R; }
 function ouvrirOrgane(id){
   const o=parOrgane.get(id), t=o.mer&&parTrace.get(o.mer); if(chemin)fermerChemin(); choisi=null; organe=id; const B=o.mer?bienfaitsMeridien(o.mer).slice(0,5):[], n=o.mer?[...parCode.values()].filter(p=>p.propre.id===o.mer).length:0;
-  $("#f-code").innerHTML=esc(o.nom); $("#f-noms").innerHTML=t?`Organe du méridien ${esc(t.nom)} (${t.id})`:"Organe sans méridien propre";
+  $("#f-code").innerHTML=esc(o.nom); $("#f-noms").innerHTML=t?`Organe du méridien ${esc(t.nom)} (${sigle(t.id)})`:"Organe sans méridien propre";
   $("#f-corps").innerHTML=(t?`<div class="rang"><button class="gros" data-chemin="${t.id}">Montrer le chemin</button></div>`:"")+(o.note?`<p>${esc(o.note)}</p>`:"")+
     (B.length?`<h3 class="titre">Bienfaits recherchés sur ce méridien</h3><ul class="bien">${B.map(([k,x])=>`<li>${esc(BIENFAITS[k].nom)} <small>(${x} point${x>1?"s":""} sur ${n})</small></li>`).join("")}</ul>`:"")+
     `<h3 class="titre">Trajets internes qui y passent</h3><div class="puces">${liensOrgane(id).map(x=>`<button class="puce" data-chemin="${x.id}"><span class="coul" style="--c:${x.couleur}"></span>${esc(x.nom)}</button>`).join("")}</div>`+
-    (o.shu?`<h3 class="titre">Points directement associés</h3><div class="puces"><button class="puce" data-code="${o.shu}">Dos : ${o.shu}</button><button class="puce" data-code="${o.mu}">Devant : ${o.mu}</button></div>`:"")+
+    (o.shu?`<h3 class="titre">Points directement associés</h3><div class="puces"><button class="puce" data-code="${o.shu}">Dos : ${fr(o.shu)}</button><button class="puce" data-code="${o.mu}">Devant : ${fr(o.mu)}</button></div>`:"")+
     `<p class="note">Forme et place simplifiées. En médecine chinoise, un « organe » désigne un ensemble de fonctions, pas seulement l'organe anatomique. Pour la plupart de ces effets, l'efficacité n'est pas prouvée. Ne remplace pas un avis médical.</p><p class="note">Trajets internes : ${esc(SOURCE_INTERNES)}. Soins : ${esc(SOURCE_SOINS)}.</p>`;
   $("#fiche").hidden=false; if(!PC.matches)fermerListes(); $("#f-corps").scrollTop=0; majOnglets(); cadrer(); majPoints(); majInterieur();
   const [x,y,z]=o.centre; aller({x:o.paire||id==="foyers"?0:x*.6,y:id==="grosintestin"?100:y,z,yaw:o.dos?Math.PI:0,pitch:0,dist:Math.min(distGlobale(),(id==="foyers"?150:105)*clamp(innerHeight/zone.h,1,2.4))},950);
 }
 const rayonO=new THREE.Raycaster();
 function viserOrgane(x,y){ if(!dedans()||!groupeOrg)return null; rayonO.setFromCamera(new THREE.Vector2(x/LE*2-1,1-y/HE*2),cam); const h=rayonO.intersectObjects(groupeOrg.children.filter(m=>m.visible&&m.material.depthWrite),false)[0]; return h?h.object.userData.organe:null; }
-function listeOrganes(){ $("#liste-org").innerHTML=ORGANES.map(o=>{ const t=o.mer&&parTrace.get(o.mer); return `<div class="mer" style="--c:${t?t.couleur:o.couleur}"><div class="mer-rang"><button class="bascule" data-organe="${o.id}"><span class="ch-point"></span><span><b>${esc(o.nom)}</b><small>${t?"Méridien "+esc(t.nom)+" ("+t.id+")":"Sans méridien propre"}</small></span></button>${t?`<button class="voir" data-chemin="${t.id}" aria-label="Montrer le chemin de ${esc(t.nom)}" title="Montrer le chemin">▶\uFE0E</button>`:""}</div></div>`; }).join("")+
+function listeOrganes(){ $("#liste-org").innerHTML=ORGANES.map(o=>{ const t=o.mer&&parTrace.get(o.mer); return `<div class="mer" style="--c:${t?t.couleur:o.couleur}"><div class="mer-rang"><button class="bascule" data-organe="${o.id}"><span class="ch-point"></span><span><b>${esc(o.nom)}</b><small>${t?"Méridien "+esc(t.nom)+" ("+sigle(t.id)+")":"Sans méridien propre"}</small></span></button>${t?`<button class="voir" data-chemin="${t.id}" aria-label="Montrer le chemin de ${esc(t.nom)}" title="Montrer le chemin">▶\uFE0E</button>`:""}</div></div>`; }).join("")+
   `<p class="note">Touche un organe pour voir ses effets, ou ▶\uFE0E pour suivre le chemin jusqu'à lui.</p><p class="note">Formes et places simplifiées. Trajets internes en pointillé : schématiques, d'après ${esc(SOURCE_INTERNES)}.</p>`; }
 
 /* ── Chemin : une lumière parcourt le méridien du premier au dernier point ── */
@@ -1321,7 +1324,7 @@ function lancerChemin(id){
     }`}));
   tm.frustumCulled=false; tm.renderOrder=4; g.add(tm); scene.add(g); t.objet.children.forEach(m=>m.material.uniforms.op.value=.3); construireInternes(t); if(t.objetI)t.objetI.material.uniforms.op.value=.25;
   chemin={t,plan,u,g,tm,avant,pause:false,fini:false,suivi:!calme.matches,lent:chemin?chemin.lent:false,dernier:0,exact:0,atteints:-1};
-  $("#ch-nom").textContent=t.nom+(t.groupe==="principal"?" ("+t.id+")":""); $("#chemin").style.setProperty("--c",t.couleur); $("#chemin").hidden=false; document.body.classList.add("marche");
+  $("#ch-nom").textContent=t.nom+(t.groupe==="principal"?" ("+sigle(t.id)+")":""); $("#chemin").style.setProperty("--c",t.couleur); $("#chemin").hidden=false; document.body.classList.add("marche");
   majOnglets(); cadrer(); majVisibles(); rejouer();
 }
 function rejouer(){ const c=chemin; c.u.value=0; c.pause=c.fini=false; c.dernier=0; c.atteints=-1; c.suivi=!calme.matches; aller(c.suivi?cameraChemin(0):vueEnsemble(c.t),950); avancer(0); majBarre(); }
@@ -1329,7 +1332,7 @@ function pauserChemin(p){ if(!chemin||chemin.fini)return; chemin.pause=p; chemin
 function lacherSuivi(){ if(chemin&&chemin.suivi){ chemin.suivi=false; majBarre(); } }
 function majBarre(){ const c=chemin; $("#ch-jeu").textContent=c.fini?"Revoir":c.pause?"Reprendre":"Pause"; $("#ch-lent").setAttribute("aria-pressed",c.lent); $("#ch-suivi").setAttribute("aria-pressed",c.suivi&&!c.fini); $("#ch-suivi").disabled=c.fini; }
 function avancer(du){ const c=chemin, {plan,t}=c; c.u.value+=du; const u=c.u.value;
-  if(u>=plan.total){ c.u.value=1e6; c.fini=true; c.tm.geometry.setDrawRange(0,0); $("#ch-ou").textContent="Chemin complet : "+plan.S.find(s=>s.type!=="interne").pts[0].code+" → "+finChemin(plan); c.ef=null; $("#ch-effet").innerHTML=bilanChemin(t); $("#ch-barre").style.transform="none"; majPoints(); if(c.suivi)aller(vueEnsemble(t),1400); majBarre(); return; }
+  if(u>=plan.total){ c.u.value=1e6; c.fini=true; c.tm.geometry.setDrawRange(0,0); $("#ch-ou").textContent="Chemin complet : "+plan.S.find(s=>s.type!=="interne").pts[0].code.replace(/^.*$/,fr)+" → "+fr(finChemin(plan)); c.ef=null; $("#ch-effet").innerHTML=bilanChemin(t); $("#ch-barre").style.transform="none"; majPoints(); if(c.suivi)aller(vueEnsemble(t),1400); majBarre(); return; }
   const T=tetes(plan,u), a=c.tm.geometry.attributes.position; let n=0; for(const x of T){ const p=x.p.addScaledVector(x.n,.1); a.setXYZ(n++,p.x,p.y,p.z); if(!t.median)x.pd?a.setXYZ(n++,x.pd.x,x.pd.y,x.pd.z):a.setXYZ(n++,-p.x,p.y,p.z); } a.needsUpdate=true; c.tm.geometry.setDrawRange(0,n);
   const ou=T.map(({s,l})=>{ const i=s.pts.findIndex(x=>x.l>l), b=i<0?null:s.pts[i], q=s.pts.filter(x=>x.l<=l).pop(); return (b?(q?nomNoeud(q.code)+" → ":"")+nomNoeud(b.code):"depuis "+nomNoeud(q?q.code:s.a)); }).join(" · ")+(T.some(x=>x.s.type!=="plein")?" (schématique)":"");
   if(ou!==c.ou){ c.ou=ou; $("#ch-ou").textContent=ou; } $("#ch-barre").style.transform=`scaleX(${(u/plan.total).toFixed(4)})`;
@@ -1396,13 +1399,13 @@ function etiquettes(exact){
   const pres=vue.dist<(chemin&&!chemin.fini?distGlobale()*.8:150), L=[];
   for(const m of marques){ if(!m.vu)continue; const et=etape(m.pt), sel=m===choisi||et===2, ouv=m.pt.ouvre; if(et===0&&m!==choisi)continue; if(!pres&&!sel&&!ouv)continue; if(!libre(m,exact))continue;
     const e=ecran(m); if(e.z>1||e.x<-20||e.y<0||e.x>LE+20||e.y>HE)continue; L.push({m,e,r:sel?0:ouv?1:2}); }
-  L.sort((a,b)=>a.r-b.r); const pris=[], forts=L.filter(q=>q.r<2); ctx.textBaseline="middle"; ctx.lineJoin="round"; ctx.lineWidth=4; ctx.strokeStyle="rgba(8,16,18,.88)"; let rang=-1; for(const q of L)largeur(q.m.pt.code,q.r);
+  L.sort((a,b)=>a.r-b.r); const pris=[], forts=L.filter(q=>q.r<2); ctx.textBaseline="middle"; ctx.lineJoin="round"; ctx.lineWidth=4; ctx.strokeStyle="rgba(8,16,18,.88)"; let rang=-1; for(const q of L)largeur(q.m.pt.sig,q.r);
   for(const{m,e,r}of L){
-    const gr=r<2, w=largeur(m.pt.code,r), off=(r===0?15:r===1?13:8)*Math.max(1,uni.ech.value*.8), h=gr?18:15; let ok=null;
+    const gr=r<2, w=largeur(m.pt.sig,r), off=(r===0?15:r===1?13:8)*Math.max(1,uni.ech.value*.8), h=gr?18:15; let ok=null;
     for(const[x,y]of[[e.x+off,e.y],[e.x-off-w,e.y],...(r<2?[[e.x-w/2,e.y-off-8],[e.x-w/2,e.y+off+8]]:[])]){ const b=[x-2,y-h/2,x+w+2,y+h/2,y]; if(!forts.some(q=>q.m!==m&&b[0]<q.e.x+9&&b[2]>q.e.x-9&&b[1]<q.e.y+9&&b[3]>q.e.y-9)&&!pris.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1])){ok=b;break;} }
     if(!ok){ if(r)continue; ok=[e.x+off-2,e.y-9,e.x+off+w,e.y+9,e.y]; } pris.push(ok);
     if(rang!==r){ rang=r; ctx.font=POLICES[r]; ctx.fillStyle=r===0?"#fff":r===1?"#f3c969":"#e9f0ee"; }
-    ctx.strokeText(m.pt.code,ok[0]+2,ok[4]); ctx.fillText(m.pt.code,ok[0]+2,ok[4]);
+    ctx.strokeText(m.pt.sig,ok[0]+2,ok[4]); ctx.fillText(m.pt.sig,ok[0]+2,ok[4]);
   }
 }
 
@@ -1437,13 +1440,13 @@ function viser(x,y,rayon){ let best=rayon,r=null; for(const m of marques){ if(!m
 function choisir(m){
   pauserChemin(true); const av0=organe; organe=null; if(av0)majInterieur();
   choisi=m; const p=m.pt, M=MERIDIENS[p.mer], c=couleur(p);
-  $("#f-code").innerHTML=`${p.code} <small>${esc(M.nom)} ${p.num}</small>`; $("#f-noms").innerHTML=`${esc(p.py)} <i>· ${esc(p.fr)}</i>`;
+  $("#f-code").innerHTML=`${p.sig} <small>${esc(M.nom)} ${p.num}</small>`; $("#f-noms").innerHTML=`${esc(p.fr)} <i>· ${esc(p.py)}</i>`;
   const vx=p.traces.filter(t=>t!==p.ouvre&&t.groupe==="extra"), av=[]; if(p.av)av.push(p.av);
   if(vx.some(t=>t.av))av.push("Appartenance à "+vx.filter(t=>t.av).map(t=>t.nom).join(", ")+" : varie selon les auteurs.");
   $("#f-corps").innerHTML=(p.ouvre?`<div class="ouvre">Point d'ouverture de ${esc(p.ouvre.nom)}<br><span style="font-weight:400;color:var(--texte)">Couplé à ${esc(parTrace.get(p.ouvre.couple).ouverture)} (${esc(parTrace.get(p.ouvre.couple).nom)})</span></div>`:"")+
-    `<dl><dt>Méridien</dt><dd><span class="coul" style="--c:${p.propre.couleur}"></span>${esc(M.nom)} (${p.mer})</dd>`+(L=>L.length?`<dt>Organe relié</dt><dd class="puces">${L.map(([o,x])=>`<button class="puce" data-organe="${o.id}">${esc(o.nom)}${x}</button>`).join("")}</dd>`:"")(organesDuPoint(p))+(vx.length?`<dt>Vaisseau extraordinaire</dt><dd>${vx.map(t=>`<span class="coul" style="--c:${t.couleur}"></span>${esc(t.nom)}, ${esc(t.fr.toLowerCase())}`).join("<br>")}</dd>`:"")+
+    `<dl><dt>Méridien</dt><dd><span class="coul" style="--c:${p.propre.couleur}"></span>${esc(M.nom)} (${sigle(p.mer)})</dd>`+(L=>L.length?`<dt>Organe relié</dt><dd class="puces">${L.map(([o,x])=>`<button class="puce" data-organe="${o.id}">${esc(o.nom)}${x}</button>`).join("")}</dd>`:"")(organesDuPoint(p))+(vx.length?`<dt>Vaisseau extraordinaire</dt><dd>${vx.map(t=>`<span class="coul" style="--c:${t.couleur}"></span>${esc(t.nom)}, ${esc(t.fr.toLowerCase())}`).join("<br>")}</dd>`:"")+
     `<dt>Emplacement anatomique</dt><dd>${esc(p.loc)}</dd></dl>`+
-    `<h3 class="titre">Distance avec les points voisins</h3><div class="rang voisins">${[-1,1].map(k=>{const v=parCode.get(p.mer+(p.num+k)), e=ecart(p,v); return v?`<button class="gros" data-code="${v.code}" aria-label="Point ${k<0?"précédent":"suivant"} : ${v.code}, ${esc(e.court.replace("≈","environ"))}"><span>${k<0?"‹ "+v.code:v.code+" ›"}</span><b>${e.court}</b>${e.plus?`<small>${e.plus}</small>`:""}</button>`:"";}).join("")}</div><p class="note">1 cun = largeur du pouce de la personne.${[-1,1].some(k=>(ecart(p,parCode.get(p.mer+(p.num+k)))||{}).estime)?" ≈ : estimé sur le modèle 3D, la norme OMS ne donne pas de chiffre.":""}</p>`+
+    `<h3 class="titre">Distance avec les points voisins</h3><div class="rang voisins">${[-1,1].map(k=>{const v=parCode.get(p.mer+(p.num+k)), e=ecart(p,v); return v?`<button class="gros" data-code="${v.code}" aria-label="Point ${k<0?"précédent":"suivant"} : ${v.sig}, ${esc(e.court.replace("≈","environ"))}"><span>${k<0?"‹ "+v.sig:v.sig+" ›"}</span><b>${e.court}</b>${e.plus?`<small>${e.plus}</small>`:""}</button>`:"";}).join("")}</div><p class="note">1 cun = largeur du pouce de la personne.${[-1,1].some(k=>(ecart(p,parCode.get(p.mer+(p.num+k)))||{}).estime)?" ≈ : estimé sur le modèle 3D, la norme OMS ne donne pas de chiffre.":""}</p>`+
     `<div class="rang"><button class="gros" id="f-zoom">Zoomer</button>${p.median?"":`<button class="gros" id="f-cote">Voir côté ${m.droite?"gauche":"droit"}</button>`}</div><div class="rang"${visibles.has(p.propre.id)?" hidden":""}><button class="gros" data-montre="${p.propre.id}">Afficher le tracé ${esc(p.propre.nom)}</button></div>`+htmlSoins(p)+(av.length?`<div class="av"><b>À vérifier.</b> ${av.map(esc).join(" ")}</div>`:"")+`<p class="note">Localisation : ${esc(SOURCE)}. Soins : ${esc(SOURCE_SOINS)}. Traduction du nom : usuelle, varie selon les auteurs.</p>`;
   $("#fiche").hidden=false; if(!PC.matches)fermerListes(); $("#f-corps").scrollTop=0;
   $("#f-zoom").onclick=()=>viserPoint(m); const o=$("#f-cote"); if(o)o.onclick=()=>{const a=marques.find(q=>q.pt===p&&q!==m);choisir(a);viserPoint(a);};
@@ -1466,8 +1469,8 @@ function fermerFiche(){ $("#fiche").hidden=true; choisi=null; if(organe){ organe
 /* ── Panneau des méridiens ── */
 const GROUPES=[["extra","Vaisseaux extraordinaires"],["principal","Méridiens principaux"]];
 function listeMeridiens(){
-  const ligne=t=>`<div class="mer" style="--c:${t.couleur}"><div class="mer-rang"><button class="bascule" data-id="${t.id}" aria-pressed="false"><span class="pastille"></span><span><b>${esc(t.nom)}${t.groupe==="principal"?` <span class="sigle">${t.id}</span>`:""}</b><small>${esc(t.fr)}</small></span></button><button class="voir" data-chemin="${t.id}" aria-label="Montrer le chemin de ${esc(t.nom)}" title="Montrer le chemin">▶\uFE0E</button><button class="plus" aria-expanded="false" aria-label="Détails de ${esc(t.nom)}">Détails</button></div>
-    <div class="detail" hidden><p>${esc(t.resume)}</p><div class="deux"><button class="gros" data-chemin="${t.id}">Montrer le chemin</button><button class="gros" data-seul="${t.id}">Afficher seul</button></div><div class="puces">${t.ouverture?`<button class="puce ouv" data-code="${t.ouverture}">Ouverture : ${t.ouverture}</button>`:""}${t.codes.filter(c=>c!==t.ouverture).map((c,i,L)=>{const e=ecart(parCode.get(L[i-1]),parCode.get(c)); return (e&&!e.saut?`<span class="ecart">${e.court.replace("≈ ","≈")}</span>`:"")+`<button class="puce${t.groupe==="principal"&&parCode.get(c).ouvre?" ouv":""}" data-code="${c}">${c}</button>`;}).join("")}</div>${t.av?`<div class="av"><b>À vérifier.</b> ${esc(t.av)} En pointillé : parcours schématique.</div>`:""}</div></div>`;
+  const ligne=t=>`<div class="mer" style="--c:${t.couleur}"><div class="mer-rang"><button class="bascule" data-id="${t.id}" aria-pressed="false"><span class="pastille"></span><span><b>${esc(t.nom)}${t.groupe==="principal"?` <span class="sigle">${sigle(t.id)}</span>`:""}</b><small>${esc(t.fr)}</small></span></button><button class="voir" data-chemin="${t.id}" aria-label="Montrer le chemin de ${esc(t.nom)}" title="Montrer le chemin">▶\uFE0E</button><button class="plus" aria-expanded="false" aria-label="Détails de ${esc(t.nom)}">Détails</button></div>
+    <div class="detail" hidden><p>${esc(t.resume)}</p><div class="deux"><button class="gros" data-chemin="${t.id}">Montrer le chemin</button><button class="gros" data-seul="${t.id}">Afficher seul</button></div><div class="puces">${t.ouverture?`<button class="puce ouv" data-code="${t.ouverture}">Ouverture : ${fr(t.ouverture)}</button>`:""}${t.codes.filter(c=>c!==t.ouverture).map((c,i,L)=>{const e=ecart(parCode.get(L[i-1]),parCode.get(c)); return (e&&!e.saut?`<span class="ecart">${e.court.replace("≈ ","≈")}</span>`:"")+`<button class="puce${t.groupe==="principal"&&parCode.get(c).ouvre?" ouv":""}" data-code="${c}">${fr(c)}</button>`;}).join("")}</div>${t.av?`<div class="av"><b>À vérifier.</b> ${esc(t.av)} En pointillé : parcours schématique.</div>`:""}</div></div>`;
   $("#liste-mer").innerHTML=GROUPES.map(([g,titre])=>`<div class="groupe"><h3>${titre}</h3><button class="puce" data-groupe="${g}"></button></div>`+TRACES.filter(t=>t.groupe===g).map(ligne).join("")).join("")+
     `<p class="note">▶\uFE0E : une lumière montre le chemin du méridien sur la peau, puis à l'intérieur jusqu'aux organes.</p><p class="note">Trait plein : relie des points. Pointillé : parcours schématique, à vérifier. Cercle doré : point d'ouverture d'un vaisseau extraordinaire ; il est souvent situé hors du trajet de ce vaisseau.</p>`;
 }
@@ -1500,8 +1503,8 @@ function chercherPoint(q){
 }
 const FILTRES=["Ouverture","Tête","Visage","Cou","Épaule","Poitrine","Abdomen","Dos","Oreille","Bras","Coude","Avant-bras","Poignet","Main","Hanche","Cuisse","Genou","Jambe","Cheville","Pied"];
 function majCatalogue(){
-  const q=$("#q").value, r=chercher(q); $("#compte").textContent=r.length?`${r.length} point${r.length>1?"s":""}`:"Aucun point trouvé. Essaie un code (SP4), un nom (Baihui), une partie du corps (cheville) ou un trouble (toux).";
-  $("#resultats").innerHTML=r.map(p=>`<button class="res" data-code="${p.code}" style="--c:${p.propre.couleur}" aria-current="${choisi&&choisi.pt===p}"><b>${p.code}</b><span>${esc(p.py)}<small>${esc(p.fr)} · ${esc(MERIDIENS[p.mer].nom)} ${p.num}${p.ouvre?" · ouverture de "+esc(p.ouvre.nom):""}</small></span></button>`).join("");
+  const q=$("#q").value, r=chercher(q); $("#compte").textContent=r.length?`${r.length} point${r.length>1?"s":""}`:"Aucun point trouvé. Essaie un code (RP4), un nom (Baihui), une partie du corps (cheville) ou un trouble (toux).";
+  $("#resultats").innerHTML=r.map(p=>`<button class="res" data-code="${p.code}" style="--c:${p.propre.couleur}" aria-current="${choisi&&choisi.pt===p}"><b>${p.sig}</b><span>${esc(p.fr)}<small>${esc(p.py)} · ${esc(MERIDIENS[p.mer].nom)} ${p.num}${p.ouvre?" · ouverture de "+esc(p.ouvre.nom):""}</small></span></button>`).join("");
   $$("#filtres .puce").forEach(b=>b.setAttribute("aria-pressed",norme(b.textContent)===norme(q)));
 }
 

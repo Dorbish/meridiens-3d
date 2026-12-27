@@ -15,7 +15,7 @@ Application web en français pour apprendre les méridiens et les points d'acupu
 - La distance en cun entre chaque point et ses voisins
 - Le chemin animé de chaque méridien : une lumière le parcourt sur le corps et la caméra la suit (bouton ▶)
 - Les organes en 3D dans le corps (bouton Organes), avec les bienfaits recherchés et les trajets internes des méridiens jusqu'à eux
-- Un catalogue avec recherche par code (`SP4`, `Rate 4`, `RP4`), nom (`Zusanli`), méridien partie du corps (`genou`) ou trouble (`toux`)
+- Un catalogue avec recherche par code français ou international (`RP4`, `Rate 4`, `SP4`), nom (`Zusanli`), méridien, partie du corps (`genou`) ou trouble (`toux`)
 
 ## Utilisation
 
